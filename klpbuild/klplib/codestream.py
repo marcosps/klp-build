@@ -22,9 +22,9 @@ from klpbuild.klplib.ksrc import KERNEL_BRANCHES
 class Codestream:
     __slots__ = ("__name", "sle", "sp", "update", "rt", "is_micro", "is_slfo",
                  "__project", "patchid", "kernel", "eol", "archs", "files",
-                 "modules", "repo", "configs", "required_patches")
+                 "modules", "repo", "configs", "required_patches", "rev")
 
-    def __init__(self, name, project="", patchid="", kernel="", eol="",
+    def __init__(self, name, project="", patchid="", kernel="", eol="", rev="",
                  archs=None, files=None, modules=None, configs=None,
                  required_patches=None):
 
@@ -47,6 +47,7 @@ class Codestream:
         self.patchid = patchid
         self.kernel = kernel
         self.eol = eol
+        self.rev = rev
 
         self.archs = set(archs) if archs is not None else self.get_default_archs()
         self.files = self.__build_files(files)
@@ -118,7 +119,8 @@ class Codestream:
     def from_data(cls, data):
         return cls(data["name"], data["project"], data["patchid"],
                    data["kernel"], data["eol"], data["archs"], data["files"],
-                   data["modules"], data["configs"], data["required_patches"])
+                   data["modules"], data["configs"], data["required_patches"],
+                   data["rev"])
 
     def to_data(self):
         # archs needs to be turned into a list, since a set is not serializable
@@ -132,7 +134,8 @@ class Codestream:
                 "files" : {n: f.to_dict() for n, f in self.files.items()},
                 "modules" : {n: m.to_dict() for n, m in self.modules.items()},
                 "configs" : {n: c.to_dict() for n, c in self.configs.items()},
-                "required_patches" : self.required_patches
+                "required_patches" : self.required_patches,
+                "rev" : self.rev
                 }
 
     def __eq__(self, cs):

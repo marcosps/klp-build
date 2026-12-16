@@ -59,7 +59,7 @@ def __get_supported_codestreams():
     lines = __download_supported_file() if not utils.in_test_mode() else __load_supported_file()
 
     for line in lines:
-        full_cs, proj, kernel_full, eol, eol_ltss = [f.strip() for f in line.split(",")]
+        full_cs, proj, kernel_full, eol, eol_ltss, rev = [f.strip() for f in line.split(",")]
         if eol_ltss:
             eol = eol_ltss
 
@@ -70,14 +70,14 @@ def __get_supported_codestreams():
         if "/" in proj:
             proj, patchid = proj.split("/")
 
-        cs = __codestream_from_supported(full_cs, proj, patchid, kernel, eol)
+        cs = __codestream_from_supported(full_cs, proj, patchid, kernel, eol, rev)
         __supported_codestreams_cache.append(cs)
 
     __SUPPORTED_CODESTREAMS_FETCHED = True
     return copy.deepcopy(__supported_codestreams_cache)
 
 
-def __codestream_from_supported(cs, proj, patchid, kernel, eol):
+def __codestream_from_supported(cs, proj, patchid, kernel, eol, rev):
     # Parse SLE15-SP2_Update_25 to 15.2u25
     rt = "rt" if "-RT" in cs else ""
     sp = "0"
@@ -97,7 +97,7 @@ def __codestream_from_supported(cs, proj, patchid, kernel, eol):
         assert False, "codestream name should contain either SLE or MICRO!"
 
     cs_name = f"{sle}.{sp}{rt}u{update}"
-    return Codestream(cs_name, proj, patchid, kernel, eol)
+    return Codestream(cs_name, proj, patchid, kernel, eol, rev)
 
 
 def __load_supported_file():
